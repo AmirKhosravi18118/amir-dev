@@ -1,8 +1,8 @@
 /* Site behaviour: nav, reveal, fab, copy, form, marquee. DE is static in HTML; EN mirror lives at /en/. */
 import { track, bindTracked } from './analytics.js';
 import { loadStrings, t } from './i18n.js';
-import { renderWork } from './tiles.js';
-import { initGallery, preload } from './gallery.js';
+import { bindTile } from './tiles.js';
+import { initGallery } from './gallery.js';
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 document.documentElement.classList.add('js');
@@ -29,7 +29,7 @@ document.addEventListener('click',e=>{
     if(s.hasAttribute('data-closefab'))toggleFab(false);
     $('#navLinks')&&$('#navLinks').classList.remove('open');$('#menuBtn')&&$('#menuBtn').setAttribute('aria-expanded','false');return}
   const og=e.target.closest('[data-open]');
-  if(og){import('./gallery.js').then(m=>m.openGallery(og.dataset.open));return}
+  if(og&&$('#gal')&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)){e.preventDefault();import('./gallery.js').then(m=>m.openGallery(og.dataset.open));return}
   const c=e.target.closest('[data-copy]');
   if(c){const txt=c.dataset.copy,done=()=>{const l=c.querySelector('small')||c,o=l.textContent;l.textContent=t('ct.copied');setTimeout(()=>l.textContent=o,1600)};
     navigator.clipboard.writeText(txt).then(done).catch(()=>{});return}
@@ -92,11 +92,8 @@ $('#form')&&$('#form').addEventListener('submit',async e=>{
 /* boot */
 (async function boot(){
   bindTracked(document);
+  $$('.tile').forEach(bindTile); /* tiles are prerendered by tools/build-en.mjs */
   await loadStrings();
-  const w=$('#work');
-  if(w&&typeof PROJECTS!=='undefined')renderWork(w,PROJECTS);
-  if(typeof PROJECTS!=='undefined')await preload();
-  if(w&&typeof PROJECTS!=='undefined')renderWork(w,PROJECTS);
   if($('#gal'))initGallery();
 })();
 /* Owner-supplied values land at deploy time; hide incomplete rows until then. */
