@@ -5,6 +5,8 @@
 let applied = false;
 async function applySiteContent() {
   if (applied) return;
+  /* the published copy is German only: never paint it over the EN mirror */
+  if (document.documentElement.lang !== 'de') return;
   try {
     const r = await fetch('/content/site-content.json', { cache: 'no-store' });
     if (!r.ok) return;

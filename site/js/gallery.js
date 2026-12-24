@@ -15,10 +15,6 @@ async function manifest(slug){
   return [];
 }
 
-export async function preload(){
-  const list=typeof PROJECTS!=='undefined'?PROJECTS:[];
-  await Promise.all(list.map(async p=>{const s=await manifest(p.slug);if(s.length)p.slides=s;}));
-}
 export async function openGallery(slug,shot){
   const p=(typeof PROJECTS!=='undefined'?PROJECTS:[]).find(x=>x.slug===slug);if(!p)return;
   let slides=await manifest(slug);

@@ -34,6 +34,54 @@ function urls(rel) {
 const ogName = t => (t === 'home' || t === 'projects' || slugs.includes(t)) ? t : 'legal';
 const metaBase = t => (t === 'home' || t === 'projects') ? t : slugs.includes(t) ? 'proj.' + t : t;
 
+/* Google Search Console: paste the content value of the google-site-verification tag here, re-run. */
+const GOOGLE_VERIFICATION = '';
+const NOINDEX = new Set(['404', 'qr']);
+/* own products (SoftwareApplication); the rest are client projects */
+const APPS = { nelurio: 'EducationalApplication', washhalle: 'BusinessApplication', finello: 'FinanceApplication', nexdeutsch: 'EducationalApplication', record: 'HealthApplication' };
+const RELATED = {
+  monfared: ['saad', 'washhalle', 'akstudio'], saad: ['monfared', 'raha', 'akstudio'], raha: ['saad', 'monfared', 'nelurio'],
+  washhalle: ['monfared', 'akstudio', 'finello'], akstudio: ['washhalle', 'monfared', 'nelurio'],
+  nelurio: ['nexdeutsch', 'finello', 'akstudio'], nexdeutsch: ['nelurio', 'record', 'finello'],
+  finello: ['nelurio', 'record', 'washhalle'], record: ['finello', 'nexdeutsch', 'nelurio'],
+};
+
+/* ---------- prerendered markup (German source; the EN pass translates data-t / data-t-alt) ---------- */
+const MOBILE_H = { 320: 693, 640: 1385 };
+function shot(slug, dev, sizes) {
+  const [s, l] = dev === 'desktop' ? [640, 1080] : [320, 640];
+  const h = dev === 'desktop' ? 400 : MOBILE_H[s];
+  const f = w => `/img/tiles/${slug}-${dev}-${w}.webp`;
+  const key = `proj.${slug}.alt.${dev}`;
+  return `<img src="${f(s)}" srcset="${f(s)} ${s}w, ${f(l)} ${l}w" sizes="${sizes}" width="${s}" height="${h}" alt="${de[key]}" data-t-alt="${key}" loading="lazy" decoding="async">`;
+}
+const laptop = (img, flat) => `<div class="laptop${flat ? ' flat' : ''}"><div class="screen">${img}</div><div class="lid"></div></div>`;
+const phone = (img, cls) => `<div class="phone${cls ? ' ' + cls : ''}"><i class="bz"></i><div class="sc">${img}</div><i class="isl"></i></div>`;
+const T = (k, tag = 'span', cls = '') => `<${tag}${cls ? ` class="${cls}"` : ''} data-t="${k}">${de[k]}</${tag}>`;
+function tile(p) {
+  const k = 'proj.' + p.slug;
+  const dev = p.phoneFirst
+    ? `<div class="tilt" data-tilt>${phone(shot(p.slug, 'mobile', '150px'), 'only')}</div>`
+    : `<div class="tilt" data-tilt>${laptop(shot(p.slug, 'desktop', '(max-width:900px) 80vw, 540px'))}</div><div class="tilt over" data-tilt>${phone(shot(p.slug, 'mobile', '112px'))}</div>`;
+  const chip = p.soon ? T(k + '.soon', 'span', 'soon') : p.badge ? T(k + '.badge', 'span', 'badge') : '';
+  return `<a class="tile rv in${p.wide ? ' wide' : ''}" href="/projekte/${p.slug}/" data-open="${p.slug}"><div class="glow"></div><div class="texture"></div>${chip}<div class="dev">${dev}</div><div class="meta"><div>${T(k + '.name', 'b')}${T(k + '.kind', 'span', 'k')}</div>${T('gal.open', 'span', 'open')}</div></a>`;
+}
+const caseItem = (slug, withTask) => `<li><a href="/projekte/${slug}/">${T(`proj.${slug}.name`, 'b')}${T(`proj.${slug}.kind`)}</a>${withTask ? T(`proj.${slug}.sol`, 'p') : ''}</li>`;
+function prerender(src, type) {
+  const block = (name, html) => `<!--${name}-->\n${html}\n<!--/${name}-->`;
+  src = src.replace(/<!--(cases|related)-->[\s\S]*?<!--\/\1-->\n?/g, '');
+  if (type === 'home' || type === 'projects')
+    src = src.replace(/<div class="work" id="work">(?:<\/div>|<!--tiles-->[\s\S]*?<!--\/tiles--><\/div>)/, () => `<div class="work" id="work">${block('tiles', PROJECTS.map(tile).join('\n'))}</div>`);
+  if (type === 'projects')
+    src = src.replace('</main>', () => block('cases', `<section class="sec" style="padding-top:0"><div class="wrap">\n  ${T('pk.cases', 'h2')}\n  <ul class="cases">${slugs.map(s => caseItem(s, true)).join('\n')}</ul>\n</div></section>`) + '\n</main>');
+  if (slugs.includes(type)) {
+    const img = BY[type].phoneFirst ? phone(shot(type, 'mobile', '260px')) : laptop(shot(type, 'desktop', '(max-width:760px) 90vw, 720px'), true);
+    src = src.replace(/<div class="proj-stage hovr">[\s\S]*?(?=\s*<div class="proj-body">)/, () => `<div class="proj-stage hovr"><div class="tilt" data-tilt>${img.replace(' loading="lazy"', ' fetchpriority="high"')}</div></div>`);
+    src = src.replace('<div class="backlinks">', () => block('related', `<section class="more-projects">${T('pd.more', 'h2')}\n  <ul class="cases">${RELATED[type].map(s => caseItem(s)).join('\n')}</ul></section>`) + '\n<div class="backlinks">');
+  }
+  return src;
+}
+
 /* ---------- JSON-LD ---------- */
 function personRef() {
   return { '@type': 'Person', '@id': ORIGIN + '/#person', name: 'Amir Khosravi', jobTitle: 'Digital Developer', url: ORIGIN + '/', address: { '@type': 'PostalAddress', addressLocality: 'Wiesbaden', addressCountry: 'DE' }, sameAs: [LI, GH], knowsLanguage: ['de', 'en', 'fa'] };
@@ -46,16 +94,28 @@ function buildLd(type, rel, lang, cat) {
   if (type === 'home') {
     return { '@context': 'https://schema.org', '@graph': [
       personRef(),
-      { '@type': 'ProfessionalService', '@id': ORIGIN + '/#service', name: 'Amir Khosravi', description: cat['ct.cardsub'], url: ORIGIN + '/', areaServed: lang === 'de' ? 'Rhein-Main-Gebiet' : 'Rhine-Main area', address: { '@type': 'PostalAddress', addressLocality: 'Wiesbaden', addressCountry: 'DE' }, founder: { '@id': ORIGIN + '/#person' }, sameAs: [LI, GH] },
+      { '@type': 'ProfessionalService', '@id': ORIGIN + '/#service', name: 'Amir Khosravi', description: cat['ct.cardsub'], url: ORIGIN + '/', areaServed: lang === 'de' ? 'Rhein-Main-Gebiet' : 'Rhine-Main area', image: ORIGIN + '/og/home.png', telephone: '+491622002699', address: { '@type': 'PostalAddress', addressLocality: 'Wiesbaden', addressCountry: 'DE' }, founder: { '@id': ORIGIN + '/#person' }, sameAs: [LI, GH] },
       { '@type': 'WebSite', '@id': ORIGIN + '/#website', url: ORIGIN + '/', name: 'Amir Khosravi', inLanguage: lang, publisher: { '@id': ORIGIN + '/#person' } },
     ] };
   }
-  if (type === 'projects') return { '@context': 'https://schema.org', '@graph': [breadcrumb([[cat['crumb.start'], '/'], [cat['crumb.projects'], urls('projekte/index.html')[lang === 'de' ? 'deUrl' : 'enUrl']]])] };
+  if (type === 'projects') {
+    const pageUrl = slug => ORIGIN + urls(`projekte/${slug}/index.html`)[lang === 'de' ? 'deUrl' : 'enUrl'];
+    return { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'CollectionPage', '@id': self + '#page', url: self, name: cat['pk.h1'], description: cat['meta.projects.desc'], inLanguage: lang, author: { '@id': ORIGIN + '/#person' }, mainEntity: { '@type': 'ItemList', itemListElement: slugs.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: cat[`proj.${s}.name`], url: pageUrl(s) })) } },
+      breadcrumb([[cat['crumb.start'], '/'], [cat['crumb.projects'], urls('projekte/index.html')[lang === 'de' ? 'deUrl' : 'enUrl']]]),
+    ] };
+  }
   if (slugs.includes(type)) {
     const p = BY[type];
-    const work = { '@type': 'CreativeWork', name: p.name, description: p.task[lang], url: self, image: `${ORIGIN}/og/${type}.png`, creator: { '@id': ORIGIN + '/#person' }, inLanguage: lang };
-    const graph = [work];
-    if (type === 'nelurio') graph.push({ '@type': 'SoftwareApplication', name: 'Nelurio', applicationCategory: 'EducationalApplication', operatingSystem: 'Web', url: p.href, description: p.story.about[lang], author: { '@id': ORIGIN + '/#person' }, offers: { '@type': 'Offer', price: '8.99', priceCurrency: 'EUR', description: p.priceLine[lang], url: p.href } });
+    const article = { '@type': 'Article', '@id': self + '#article', headline: cat[`meta.proj.${type}.title`].replace(/&amp;/g, '&'), description: cat[`meta.proj.${type}.desc`], mainEntityOfPage: self, image: `${ORIGIN}/og/${type}.png`, datePublished: '2026-11-15', author: personRef(), publisher: { '@id': ORIGIN + '/#person' }, inLanguage: lang };
+    const graph = [article];
+    if (APPS[type]) {
+      const app = { '@type': 'SoftwareApplication', name: p.name, applicationCategory: APPS[type], operatingSystem: 'Web', url: p.href, description: p.story.about[lang], author: { '@id': ORIGIN + '/#person' } };
+      /* offers only where the price is visible on the page */
+      if (type === 'nelurio') app.offers = { '@type': 'Offer', price: '8.99', priceCurrency: 'EUR', description: p.priceLine[lang], url: p.href };
+      graph.push(app);
+      article.about = { '@type': 'SoftwareApplication', name: p.name };
+    }
     graph.push(breadcrumb([[cat['crumb.start'], '/'], [cat['crumb.projects'], urls('projekte/index.html')[lang === 'de' ? 'deUrl' : 'enUrl']], [p.name, lang === 'de' ? urls(rel).deUrl : urls(rel).enUrl]]));
     return { '@context': 'https://schema.org', '@graph': graph };
   }
@@ -82,6 +142,12 @@ function patchPage(src, type, rel, lang, cat) {
   src = src.replace(/<link rel="canonical" href="[^"]*">/, '<link rel="canonical" href="' + self + '">');
   const trio = `<link rel="alternate" hreflang="de" href="${ORIGIN}${deUrl}">\n<link rel="alternate" hreflang="en" href="${ORIGIN}${enUrl}">\n<link rel="alternate" hreflang="x-default" href="${ORIGIN}${deUrl}">`;
   src = src.replace(/<link rel="alternate" hreflang="de" href="[^"]*">\s*<link rel="alternate" hreflang="en" href="[^"]*">\s*<link rel="alternate" hreflang="x-default" href="[^"]*">/, trio);
+
+  src = src.replace(/<meta name="(?:robots|google-site-verification)" content="[^"]*">\n?/g, '');
+  const extra = [];
+  if (NOINDEX.has(type)) extra.push('<meta name="robots" content="noindex">');
+  if (GOOGLE_VERIFICATION && type === 'home') extra.push(`<meta name="google-site-verification" content="${GOOGLE_VERIFICATION}">`);
+  if (extra.length) src = src.replace('<link rel="canonical"', () => extra.join('\n') + '\n<link rel="canonical"');
 
   const ins = [];
   if (!/<meta property="og:url"/.test(src)) ins.push(`<meta property="og:url" content="${self}">`);
@@ -148,7 +214,7 @@ function enPage(src, rel) {
 for (const [rel, type] of PAGES) {
   const p = path.join(root, rel);
   let src = fs.readFileSync(p, 'utf8');
-  src = patchPage(src, type, rel, 'de', de);
+  src = patchPage(prerender(src, type), type, rel, 'de', de);
   fs.writeFileSync(p, src);
   const enSrc = enPage(patchPage(src, type, rel, 'en', en), rel);
   const enRel = rel === 'index.html' ? 'en/index.html' : rel === 'projekte/index.html' ? 'en/projects/index.html' : rel.startsWith('projekte/') ? 'en/' + rel : 'en/' + rel;

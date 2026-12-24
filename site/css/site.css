@@ -272,6 +272,13 @@ footer a:hover{color:var(--cream)}
 .proj-facts dt{font-family:var(--serif);font-style:italic;color:var(--gold);font-size:1.15rem;font-weight:500}
 .proj-facts dd{margin:4px 0 0;color:var(--mute);font-weight:300}
 .proj-cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:clamp(24px,4vw,40px)}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 32px;list-style:none;margin:24px 0 0;padding:0}
+.cases a{display:block;border-top:1px solid var(--line2);padding-top:14px;min-height:44px}
+.cases b{display:block;font-family:var(--serif);font-weight:500;font-size:1.35rem}
+.cases a:hover b{color:var(--gold2)}
+.cases span{color:var(--gold);font-size:.78rem}
+.cases p{margin:8px 0 0;color:var(--mute);font-weight:300}
+.more-projects{border-top:1px solid var(--line);padding-block:clamp(28px,5vw,56px)}
 .backlinks{display:flex;gap:16px;flex-wrap:wrap;padding-block:clamp(24px,4vw,48px)}
 .solo{max-width:44ch;margin-inline:auto;text-align:center;padding-block:clamp(56px,10vw,120px)}
 
@@ -321,4 +328,4 @@ footer a:hover{color:var(--cream)}
 .chk input{width:18px;height:18px;accent-color:var(--gold);margin-top:2px}
 
 /* field errors: full-width line, never a narrow column */
-.f-err{display:block;width:100
+.f-err{display:block;width:100%}

@@ -152,5 +152,25 @@ for (const p of pages) {
 }
 ok(`internal links checked: ${links}`);
 
+/* 6. indexing: sitemap == indexable pages, no orphans in the served HTML, image alt + dimensions */
+const relToPath = r => '/' + r.replace(/(^|\/)index\.html$/, '$1');
+const sm = new Set([...fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)</g)].map(m => m[1].slice(ORIGIN.length)));
+const html = Object.fromEntries(Object.entries(byRel).map(([r, p]) => [relToPath(r), fs.readFileSync(p, 'utf8')]));
+const indexable = Object.keys(html).filter(u => !/<meta name="robots" content="[^"]*noindex/.test(html[u]));
+for (const u of indexable) {
+  if (!sm.has(u)) err(`${u}: indexable but not in sitemap.xml`);
+  const linked = indexable.some(o => o !== u && o.startsWith('/en/') === u.startsWith('/en/') && html[o].includes(`<a `) && new RegExp(`<a [^>]*href="${u.replace(/[.]/g, '\\.')}"`).test(html[o]));
+  if (!linked) err(`${u}: orphan, no crawlable link from another page in its language`);
+}
+for (const u of sm) if (!indexable.includes(u)) err(`${u}: in sitemap.xml but missing or noindex`);
+const titles = indexable.map(u => html[u].match(/<title>([^<]*)</)[1]), descs = indexable.map(u => html[u].match(/name="description" content="([^"]*)"/)[1]);
+if (new Set(titles).size !== titles.length) err('duplicate titles');
+if (new Set(descs).size !== descs.length) err('duplicate meta descriptions');
+for (const [u, src] of Object.entries(html))
+  for (const [img] of src.matchAll(/<img [^>]*>/g))
+    if (!/ alt="[^"]+"/.test(img) || !/ width="\d+"/.test(img)) err(`${u}: img without alt or width: ${img.slice(0, 80)}`);
+for (const [u, src] of Object.entries(html)) if (/__[A-Z_]+__/.test(src)) err(`${u}: unfilled placeholder ${src.match(/__[A-Z_]+__/)[0]}`);
+ok(`indexing: ${indexable.length} indexable pages, sitemap in sync, no orphans, unique titles/descriptions, img alt + size`);
+
 if (fail) { console.error(`\n${fail} check(s) failed`); process.exit(1); }
 console.log('\nAll checks green.');
