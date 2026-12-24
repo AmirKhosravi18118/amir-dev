@@ -328,4 +328,4 @@ footer a:hover{color:var(--cream)}
 .chk input{width:18px;height:18px;accent-color:var(--gold);margin-top:2px}
 
 /* field errors: full-width line, never a narrow column */
-.f-err{display:block;width:100
+.f-err{display:block;width:100%}
