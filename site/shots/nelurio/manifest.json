@@ -3,112 +3,72 @@
   "file": "01-app-dashboard.jpg",
   "device": "desktop",
   "area": "app",
-  "label_de": "Dashboard mit Tagesplan",
-  "label_en": "Dashboard with daily plan",
+  "label_de": "Übersicht mit dem Plan für heute",
+  "label_en": "Overview with the plan for today",
   "demo_data": true
  },
  {
-  "file": "02-app-courses.jpg",
+  "file": "02-app-planner.jpg",
   "device": "desktop",
   "area": "app",
-  "label_de": "Kursübersicht",
-  "label_en": "Course overview",
+  "label_de": "Planer mit Stundenplan und Prüfungen",
+  "label_en": "Planner with timetable and exams",
   "demo_data": true
  },
  {
-  "file": "03-app-course-detail.jpg",
+  "file": "03-app-rooms.jpg",
   "device": "desktop",
   "area": "app",
-  "label_de": "Kursdetail und Fortschritt",
-  "label_en": "Course detail and progress",
+  "label_de": "Lernräume für Challenges und Projekte",
+  "label_en": "Study rooms for challenges and projects",
   "demo_data": true
  },
  {
-  "file": "04-app-tasks-reviews.jpg",
+  "file": "04-app-path.jpg",
   "device": "desktop",
   "area": "app",
-  "label_de": "Aufgaben und Wiederholungen",
-  "label_en": "Tasks and spaced reviews",
+  "label_de": "Studienweg mit Credits und Noten",
+  "label_en": "Study path with credits and grades",
   "demo_data": true
  },
  {
-  "file": "05-app-focus-forest.jpg",
+  "file": "05-app-progress.jpg",
   "device": "desktop",
   "area": "app",
-  "label_de": "Fokus-Timer mit Wald",
-  "label_en": "Focus timer with forest",
+  "label_de": "Lernzeit und Fortschritt",
+  "label_en": "Study time and progress",
   "demo_data": true
  },
  {
-  "file": "06-app-record-lesson.jpg",
+  "file": "06-app-focus.jpg",
   "device": "desktop",
   "area": "app",
-  "label_de": "Vorlesung erfassen",
-  "label_en": "Record today's lesson",
+  "label_de": "Fokus-Timer",
+  "label_en": "Focus timer",
   "demo_data": true
  },
  {
   "file": "10-app-mobile-dashboard.jpg",
   "device": "mobile",
   "area": "app",
-  "label_de": "Dashboard mobil",
-  "label_en": "Mobile dashboard",
+  "label_de": "Übersicht auf dem Handy",
+  "label_en": "Overview on the phone",
   "demo_data": true
  },
  {
-  "file": "11-app-mobile-courses.jpg",
+  "file": "11-app-mobile-today.jpg",
   "device": "mobile",
   "area": "app",
-  "label_de": "Kurse mobil",
-  "label_en": "Mobile courses",
+  "label_de": "Der Tag auf dem Handy",
+  "label_en": "The day on the phone",
   "demo_data": true
  },
  {
-  "file": "20-site-hero.jpg",
-  "device": "desktop",
-  "area": "site",
-  "label_de": "Suite-Startseite",
-  "label_en": "Suite landing hero",
-  "demo_data": false
- },
- {
-  "file": "21-site-library-shelf.jpg",
-  "device": "desktop",
-  "area": "site",
-  "label_de": "Produktregal",
-  "label_en": "Product shelf",
-  "demo_data": false
- },
- {
-  "file": "22-site-pricing.jpg",
-  "device": "desktop",
-  "area": "site",
-  "label_de": "Preise",
-  "label_en": "Pricing",
-  "demo_data": false
- },
- {
-  "file": "23-site-how-it-works.jpg",
-  "device": "desktop",
-  "area": "site",
-  "label_de": "So funktioniert's",
-  "label_en": "How it works",
-  "demo_data": false
- },
- {
-  "file": "24-site-support.jpg",
-  "device": "desktop",
-  "area": "site",
-  "label_de": "Support",
-  "label_en": "Support",
-  "demo_data": false
- },
- {
-  "file": "30-site-mobile-hero.jpg",
+  "file": "12-app-mobile-rooms.jpg",
   "device": "mobile",
-  "area": "site",
-  "label_de": "Startseite mobil",
-  "label_en": "Mobile landing",
-  "demo_data": false
+  "area": "app",
+  "label_de": "Lernräume auf dem Handy",
+  "label_en": "Study rooms on the phone",
+  "demo_data": true
  }
 ]
