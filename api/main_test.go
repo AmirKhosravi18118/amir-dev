@@ -397,3 +397,34 @@ func TestWantsEnglish(t *testing.T) {
 		}
 	}
 }
+
+func TestEventRateLimitAllowsBrowsing(t *testing.T) {
+	e := newTestEnv(t)
+	body := fmt.Sprintf(`{"type":"page_view","name":"/projekte/","ts":%d}`, time.Now().Unix())
+	for i := 0; i < 20; i++ {
+		if rec := postEvent(t, e, body); rec.Code != http.StatusOK {
+			t.Fatalf("event %d: status = %d, want 200", i, rec.Code)
+		}
+	}
+}
+
+func TestRetentionDeletesOnlyExpiredInquiries(t *testing.T) {
+	e := newTestEnv(t)
+	now := time.Date(2029, 1, 31, 12, 0, 0, 0, time.UTC)
+	for name, at := range map[string]time.Time{
+		"expired": now.AddDate(0, -25, 0),
+		"kept":    now.AddDate(0, -23, 0),
+	} {
+		if err := e.srv.store.SaveInquiry(&inquiry{Name: name, CreatedAt: at.Format(time.RFC3339)}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	e.srv.deleteExpired(now)
+	raw, err := os.ReadFile(e.storeF)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(raw, []byte("expired")) || !bytes.Contains(raw, []byte("kept")) {
+		t.Fatalf("store after retention = %s", raw)
+	}
+}
