@@ -19,8 +19,8 @@ jobs:
           go-version: stable
       - name: Site checks (i18n, seo-integrity, links, colours)
         run: node site/tests/check-build.mjs
-      - name: Unit tests (gallery actions)
-        run: node --test site/tests/gallery-actions.test.cjs
+      - name: Unit tests (gallery actions, analytics)
+        run: node --test site/tests/gallery-actions.test.cjs site/tests/analytics.test.mjs
       - name: Firewall guards + self-test (red injection)
         run: bash site/scripts/guards.sh --self-test
       - name: Meta-guard R1–R5

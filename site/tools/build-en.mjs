@@ -112,7 +112,7 @@ function buildLd(type, rel, lang, cat) {
     if (APPS[type]) {
       const app = { '@type': 'SoftwareApplication', name: p.name, applicationCategory: APPS[type], operatingSystem: 'Web', url: p.href, description: p.story.about[lang], author: { '@id': ORIGIN + '/#person' } };
       /* offers only where the price is visible on the page */
-      if (type === 'nelurio') app.offers = { '@type': 'Offer', price: '8.99', priceCurrency: 'EUR', description: p.priceLine[lang], url: p.href };
+      if (type === 'nelurio') app.offers = { '@type': 'Offer', price: '0', priceCurrency: 'EUR', description: p.priceLine[lang], url: p.href };
       graph.push(app);
       article.about = { '@type': 'SoftwareApplication', name: p.name };
     }

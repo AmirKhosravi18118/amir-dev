@@ -7,12 +7,12 @@
 
 ## Live products — one platform, four apps
 
-| Product | URL | What it is |
-|---|---|---|
-| **Nelurio** | [app.nelurio.com](https://app.nelurio.com) | AI study platform: task planner, spaced repetition, AI tutor, focus timer, daily briefings |
-| **NexDeutsch** | [nexdeutsch.nelurio.com](https://nexdeutsch.nelurio.com) | German vocabulary learning with spaced practice |
-| **Finello** | [finello.nelurio.com](https://finello.nelurio.com) | Personal finance for students: budget calendar, expense tracking |
-| **Washhalle** | [washhalle.nelurio.com](https://washhalle.nelurio.com) | Operations suite running for a real car-wash business |
+| Product        | URL                                                      | What it is                                                                                 |
+| -------------- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| **Nelurio**    | [app.nelurio.com](https://app.nelurio.com)               | AI study platform: task planner, spaced repetition, AI tutor, focus timer, daily briefings |
+| **NexDeutsch** | [nexdeutsch.nelurio.com](https://nexdeutsch.nelurio.com) | German vocabulary learning with spaced practice                                            |
+| **Finello**    | [finello.nelurio.com](https://finello.nelurio.com)       | Personal finance for students: budget calendar, expense tracking                           |
+| **Washhalle**  | [washhalle.nelurio.com](https://washhalle.nelurio.com)   | Operations suite running for a real car-wash business                                      |
 
 All four share one Go backend, one Postgres database and one owner console
 ([admin.nelurio.com](https://admin.nelurio.com)) — a Wix-Studio-style management

@@ -40,10 +40,8 @@ type config struct {
 
 	smtpHost, smtpPort, smtpUser, smtpPass, contactTo string
 
-	studioURL  string
-	ingestKey  string
-	studio2URL string
-	studio2Key string
+	studioURL string
+	ingestKey string
 }
 
 func loadConfig() config {
@@ -57,19 +55,17 @@ func loadConfig() config {
 		log.Printf("WARNING: IP_SALT not set; generated ephemeral salt (ip_hash values will change on restart)")
 	}
 	return config{
-		port:       os.Getenv("PORT"),
-		dbURL:      os.Getenv("DATABASE_URL"),
-		storeFile:  envOr("STORE_FILE", "/var/lib/amir-site/inquiries.jsonl"),
-		ipSalt:     ipSalt,
-		smtpHost:   os.Getenv("SMTP_HOST"),
-		smtpPort:   envOr("SMTP_PORT", "587"),
-		smtpUser:   os.Getenv("SMTP_USER"),
-		smtpPass:   os.Getenv("SMTP_PASS"),
-		contactTo:  os.Getenv("CONTACT_TO"),
-		studioURL:  os.Getenv("STUDIO_INGEST_URL"),
-		ingestKey:  os.Getenv("INGEST_KEY_AMIRSITE"),
-		studio2URL: os.Getenv("STUDIO2_INGEST_URL"),
-		studio2Key: os.Getenv("INGEST_KEY_STUDIO"),
+		port:      os.Getenv("PORT"),
+		dbURL:     os.Getenv("DATABASE_URL"),
+		storeFile: envOr("STORE_FILE", "/var/lib/amir-site/inquiries.jsonl"),
+		ipSalt:    ipSalt,
+		smtpHost:  os.Getenv("SMTP_HOST"),
+		smtpPort:  envOr("SMTP_PORT", "587"),
+		smtpUser:  os.Getenv("SMTP_USER"),
+		smtpPass:  os.Getenv("SMTP_PASS"),
+		contactTo: os.Getenv("CONTACT_TO"),
+		studioURL: os.Getenv("STUDIO2_INGEST_URL"),
+		ingestKey: os.Getenv("INGEST_KEY_STUDIO"),
 	}
 }
 
@@ -88,6 +84,8 @@ const (
 	minHumanFill = 2 * time.Second // filled faster than this = likely a bot
 	maxFutureTS  = 2 * time.Minute // small clock-skew allowance
 	csrfCookie   = "csrf_token"
+
+	retentionMonths = 24 // promised in site/datenschutz.html
 )
 
 var (
@@ -120,6 +118,7 @@ type store interface {
 	SaveInquiry(in *inquiry) error
 	UpdateStatus(id int64, status string) error
 	PendingEmails() ([]inquiry, error)
+	DeleteBefore(cutoff time.Time) (int64, error)
 	Ping() error
 }
 
@@ -183,6 +182,14 @@ func (p *pgStore) PendingEmails() ([]inquiry, error) {
 		out = append(out, in)
 	}
 	return out, rows.Err()
+}
+
+func (p *pgStore) DeleteBefore(cutoff time.Time) (int64, error) {
+	res, err := p.db.Exec(`DELETE FROM inquiries WHERE created_at < $1`, cutoff)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
 }
 
 func (p *pgStore) Ping() error { return p.db.Ping() }
@@ -272,6 +279,34 @@ func (f *fileStore) PendingEmails() ([]inquiry, error) {
 		}
 	}
 	return out, nil
+}
+
+func (f *fileStore) DeleteBefore(cutoff time.Time) (int64, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	b, err := os.ReadFile(f.path)
+	if errors.Is(err, os.ErrNotExist) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	var out bytes.Buffer
+	var deleted int64
+	for _, line := range bytes.SplitAfter(b, []byte("\n")) {
+		var in inquiry
+		if json.Unmarshal(line, &in) == nil {
+			if at, err := time.Parse(time.RFC3339, in.CreatedAt); err == nil && at.Before(cutoff) {
+				deleted++
+				continue
+			}
+		}
+		out.Write(line)
+	}
+	if deleted == 0 {
+		return 0, nil
+	}
+	return deleted, os.WriteFile(f.path, out.Bytes(), 0o600)
 }
 
 func (f *fileStore) Ping() error {
@@ -394,16 +429,10 @@ func (s *server) forwardSigned(payload any, path string) {
 		log.Printf("studio forward: marshal: %v", err)
 		return
 	}
-	dests := []struct{ url, key, label string }{
-		{s.cfg.studioURL, s.cfg.ingestKey, "studio"},
-		{s.cfg.studio2URL, s.cfg.studio2Key, "studio2"},
+	if s.cfg.studioURL == "" || s.cfg.ingestKey == "" {
+		return // forwarding disabled by config
 	}
-	for _, d := range dests {
-		if d.url == "" || d.key == "" {
-			continue // destination disabled by config
-		}
-		s.postSigned(d.url, d.key, d.label, path, body)
-	}
+	s.postSigned(s.cfg.studioURL, s.cfg.ingestKey, "studio", path, body)
 }
 
 func (s *server) postSigned(url, key, label, path string, body []byte) {
@@ -435,6 +464,7 @@ type server struct {
 	store   store
 	mail    *mailer
 	limiter *rateLimiter
+	events  *rateLimiter // separate: one visitor opens more pages than forms
 	retryQ  *retryQueue
 }
 
@@ -464,6 +494,7 @@ func newServer(cfg config) (*server, error) {
 		store:   st,
 		mail:    &mailer{cfg: cfg},
 		limiter: newRateLimiter(5, 5),
+		events:  newRateLimiter(30, 30),
 		retryQ:  &retryQueue{},
 	}, nil
 }
@@ -760,6 +791,32 @@ func (s *server) retryPendingOnce() {
 	}
 }
 
+// ---- retention
+
+func (s *server) runRetentionLoop(ctx context.Context) {
+	t := time.NewTicker(24 * time.Hour)
+	defer t.Stop()
+	for {
+		s.deleteExpired(time.Now())
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+		}
+	}
+}
+
+func (s *server) deleteExpired(now time.Time) {
+	n, err := s.store.DeleteBefore(now.AddDate(0, -retentionMonths, 0))
+	if err != nil {
+		log.Printf("retention: %v", err)
+		return
+	}
+	if n > 0 {
+		log.Printf("retention: deleted %d inquiries older than %d months", n, retentionMonths)
+	}
+}
+
 // ---- event ingest forwarder
 
 type eventRequest struct {
@@ -777,7 +834,7 @@ func (s *server) handleEvent(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusAccepted, map[string]bool{"ok": true, "forwarded": false})
 		return
 	}
-	if !s.limiter.Allow("event:" + clientIP(r)) {
+	if !s.events.Allow(clientIP(r)) {
 		w.Header().Set("Retry-After", "60")
 		http.Error(w, "too many requests", http.StatusTooManyRequests)
 		return
@@ -874,6 +931,7 @@ func main() {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	srv.runEmailRetryLoop(ctx)
+	go srv.runRetentionLoop(ctx)
 
 	hs := &http.Server{
 		Addr:              net.JoinHostPort("", cfg.port),

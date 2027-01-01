@@ -19,9 +19,7 @@ for (const path of PAGES) {
     // Products tab actually navigates to the home page's products anchor
     await tabs.filter({ hasText: "Products" }).first().click();
     await page.waitForTimeout(400);
-    expect(await page.evaluate(() => location.pathname + location.hash)).toMatch(
-      /#products$/,
-    );
+    expect(await page.evaluate(() => location.pathname + location.hash)).toMatch(/#products$/);
     expect(errors).toEqual([]);
   });
 }

@@ -85,12 +85,13 @@ $('#form')&&$('#form').addEventListener('submit',async e=>{
     const r=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json','X-CSRF-Token':tok},body:JSON.stringify(data)});
     if(r.status===403){await fetch('/api/csrf',{cache:'no-store'});} // stale token → refresh for next try
     st.textContent=t(r.ok?'ct.ok':'ct.bad');
-    if(r.ok)f.reset();
+    if(r.ok){f.reset();track('form_submit')}
   }catch(err){st.textContent=t('ct.bad')}
 });
 
 /* boot */
 (async function boot(){
+  track('page_view');
   bindTracked(document);
   $$('.tile').forEach(bindTile); /* tiles are prerendered by tools/build-en.mjs */
   await loadStrings();
