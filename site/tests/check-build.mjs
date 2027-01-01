@@ -152,5 +152,16 @@ for (const p of pages) {
 }
 ok(`internal links checked: ${links}`);
 
+/* 6. every WhatsApp link and printed number is the owner's (+49 162 2002699), store pages included */
+const rootPages = fs.readdirSync(path.dirname(root)).filter(f => f.endsWith('.html')).map(f => path.join(path.dirname(root), f));
+for (const p of [...pages, ...rootPages]) {
+  const src = fs.readFileSync(p, 'utf8');
+  for (const m of src.matchAll(/wa\.me\/(\d+)|<span>(\+49 [\d ]+)<\/span>/g)) {
+    const bad = m[1] ? m[1] !== '491622002699' : m[2] !== '+49 162 2002699';
+    if (bad) err(`${path.relative(root, p)}: wrong phone number ${m[1] || m[2]}`);
+  }
+}
+ok('WhatsApp numbers checked');
+
 if (fail) { console.error(`\n${fail} check(s) failed`); process.exit(1); }
 console.log('\nAll checks green.');
