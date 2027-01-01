@@ -5,8 +5,12 @@ import { chromium } from "@playwright/test";
 // the EN fallback after switching to de/fa (missing dict key/value), plus
 // console errors + dir check.
 const PAGES = [
-  "/nelurio.html", "/checkout.html", "/account.html", "/chat.html",
-  "/index.html", "/products.html",
+  "/nelurio.html",
+  "/checkout.html",
+  "/account.html",
+  "/chat.html",
+  "/index.html",
+  "/products.html",
 ];
 const LANGS = ["de", "fa"];
 
@@ -38,7 +42,8 @@ for (const path of PAGES) {
       });
       document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
         const v = el.getAttribute("aria-label");
-        if (!v || v === el.getAttribute("data-i18n-aria")) out.ariaBad.push(el.getAttribute("data-i18n-aria"));
+        if (!v || v === el.getAttribute("data-i18n-aria"))
+          out.ariaBad.push(el.getAttribute("data-i18n-aria"));
       });
       document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
         const v = el.getAttribute("placeholder");
