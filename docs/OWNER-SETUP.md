@@ -12,14 +12,14 @@
 | USt-IdNr.                          | currently "Kleinunternehmerregelung" — replace if registered                                                                                                       | ⬜ owner                        |
 | Impressum/Datenschutz legal review | texts are agent templates (marked "owner/lawyer review required")                                                                                                  | ⬜ owner/lawyer                 |
 | SMTP credentials                   | env `SMTP_HOST/PORT/USER/PASS` + `CONTACT_TO` in `/etc/amir-site/api.env` — until then inquiries store with `status=pending_email` and auto-retry, nothing is lost | ⬜ owner                        |
-| Ingest key                         | `INGEST_KEY_AMIRSITE` (must equal AK Studio's per-site key)                                                                                                        | agent can generate on request   |
-| AK Studio ingest URL               | `STUDIO_INGEST_URL` (AK Studio signed ingest endpoint)                                                                                                             | pending Studio build (PROMPT 1) |
+| Ingest key                         | `INGEST_KEY_STUDIO` (must equal AK Studio's per-site key)                                                                                                          | agent can generate on request   |
+| AK Studio ingest URL               | `STUDIO2_INGEST_URL` (AK Studio signed ingest endpoint)                                                                                                            | pending Studio build (PROMPT 1) |
 | Search Console + Bing verification | both domains, sitemap submit                                                                                                                                       | ⬜ owner                        |
 
 ## Deploy
 
 - `scripts/deploy-amir-site.sh` (VPS): rsync artifact → atomic swap → API build + systemd restart → caddy validate → healthcheck → auto-rollback.
-- Service env file: `/etc/amir-site/api.env` (`PORT`, `DATABASE_URL`, SMTP, `INGEST_KEY_AMIRSITE`, `STUDIO_INGEST_URL`, `IP_SALT`).
+- Service env file: `/etc/amir-site/api.env` (`PORT`, `DATABASE_URL`, SMTP, `INGEST_KEY_STUDIO`, `STUDIO2_INGEST_URL`, `IP_SALT`).
 - Systemd unit: `amir-api.service` (created at deploy).
 
 ## Known pending platform items

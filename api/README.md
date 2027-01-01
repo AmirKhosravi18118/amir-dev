@@ -33,7 +33,7 @@ Body: `{type, name, ts}`. `type` allowlist: `page_view`, `cta_request_project`,
 `whatsapp_click`, `copy_email`, `gallery_open`, `gallery_next`, `qr_scan`,
 `form_submit`, `linkedin_click`, `lang_switch`, `web_vitals`. Events are
 forwarded signed to AK Studio and **never stored**. If the request carries
-`X-Do-Not-Track: 1`, a `202` no-op is returned.
+`X-Do-Not-Track: 1`, a `202` no-op is returned. Rate limit: 30/min per IP.
 
 ## Storage
 
@@ -45,6 +45,9 @@ name, email, type, budget, message, ip_hash, status`).
   Each line is one inquiry JSON object with the same fields.
 
 `ip_hash` = sha256(ip + IP_SALT). No raw IPs, no PII in logs anywhere.
+
+Inquiries older than 24 months are deleted once a day, as the privacy policy
+promises. AK Studio does the same with its copy.
 
 ## Email
 
@@ -60,10 +63,10 @@ name, email, type, budget, message, ip_hash, status`).
 ## AK Studio forwarding
 
 Every stored inquiry (event `inquiry.new`) and every analytics event is
-POSTed to `STUDIO_INGEST_URL` with:
+POSTed to `STUDIO2_INGEST_URL` with:
 
 - `X-AK-Timestamp`: unix seconds
-- `X-AK-Signature`: `hex(HMAC-SHA256(INGEST_KEY_AMIRSITE, "<timestamp>.<raw body>"))`
+- `X-AK-Signature`: `hex(HMAC-SHA256(INGEST_KEY_STUDIO, "<timestamp>.<raw body>"))`
 
 Receivers must reject signatures whose timestamp is older than 5 minutes
 (replay window). Forward failures are logged and non-blocking.
@@ -101,7 +104,7 @@ go build .
   user. On systemd, set `StateDirectory=amir-site` for the default path.
 - Health check for orchestration: `GET /api/health` returns 200 when the
   store is reachable, 503 when Postgres is down.
-- Rotate `INGEST_KEY_AMIRSITE` and `IP_SALT` together with the AK Studio
+- Rotate `INGEST_KEY_STUDIO` and `IP_SALT` together with the AK Studio
   deployment; changing `IP_SALT` invalidates all previously hashed IPs.
 - Back up the Postgres `inquiries` table (or the JSONL file) — it is the
   only durable record of contact inquiries.
