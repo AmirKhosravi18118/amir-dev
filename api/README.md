@@ -5,12 +5,12 @@ config via env only.
 
 ## Endpoints
 
-| Method | Path          | Purpose |
-|--------|---------------|---------|
-| POST   | `/api/contact`| Contact form: validate, store, owner email, auto-reply, signed forward to AK Studio |
-| POST   | `/api/event`  | Anonymous analytics forwarder to AK Studio (never stored) |
-| GET    | `/api/health` | `{"status":"ok",...}` + db ping result |
-| GET    | `/api/csrf`   | Issues the `csrf_token` cookie used for double-submit CSRF |
+| Method | Path           | Purpose                                                                             |
+| ------ | -------------- | ----------------------------------------------------------------------------------- |
+| POST   | `/api/contact` | Contact form: validate, store, owner email, auto-reply, signed forward to AK Studio |
+| POST   | `/api/event`   | Anonymous analytics forwarder to AK Studio (never stored)                           |
+| GET    | `/api/health`  | `{"status":"ok",...}` + db ping result                                              |
+| GET    | `/api/csrf`    | Issues the `csrf_token` cookie used for double-submit CSRF                          |
 
 ### POST /api/contact
 
@@ -39,7 +39,7 @@ forwarded signed to AK Studio and **never stored**. If the request carries
 
 - With `DATABASE_URL` set: Postgres via `github.com/jackc/pgx/v5/stdlib`;
   the `inquiries` table is created if missing (`id bigserial, created_at,
-  name, email, type, budget, message, ip_hash, status`).
+name, email, type, budget, message, ip_hash, status`).
 - Without: JSON-lines fallback at `STORE_FILE`
   (default `/var/lib/amir-site/inquiries.jsonl`) with a loud startup warning.
   Each line is one inquiry JSON object with the same fields.

@@ -5,8 +5,12 @@ import { chromium } from "@playwright/test";
 //  - interactive elements smaller than 44x44 tap target (with exceptions)
 //  - nav usability: are nav links visible/clickable at mobile width?
 const PAGES = [
-  "/index.html", "/nelurio.html", "/products.html",
-  "/checkout.html", "/account.html", "/chat.html",
+  "/index.html",
+  "/nelurio.html",
+  "/products.html",
+  "/checkout.html",
+  "/account.html",
+  "/chat.html",
 ];
 const VPS = [320, 390, 768, 1024];
 const b = await chromium.launch();
@@ -27,26 +31,42 @@ for (const width of VPS) {
       const scrolled = window.scrollX;
       window.scrollTo(0, 0);
       // nav usable? classic links OR burger pattern (burger visible + menu links exist)
-      const navLinks = Array.from(document.querySelectorAll("nav ul a, nav ul button, nav .right a"));
+      const navLinks = Array.from(
+        document.querySelectorAll("nav ul a, nav ul button, nav .right a"),
+      );
       const navVisible = navLinks.filter((a) => {
         const r = a.getBoundingClientRect();
         return r.width > 0 && r.height > 0;
       }).length;
       const burger = document.getElementById("nav-burger");
-      const burgerOK = burger && burger.getBoundingClientRect().width > 0 && document.querySelectorAll("#nav-mobile a").length > 0;
+      const burgerOK =
+        burger &&
+        burger.getBoundingClientRect().width > 0 &&
+        document.querySelectorAll("#nav-mobile a").length > 0;
       // tiny tap targets among interactive elements
       const tiny = [];
-      document.querySelectorAll("button, a, input, select, textarea, [role='button']").forEach((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.width === 0 || r.height === 0) return;
-        if (el.tagName === "INPUT" && (el.type === "radio" || el.type === "checkbox")) return; // label is the target
-        if (r.width < 40 && r.height < 44) {
-          const st = getComputedStyle(el);
-          if (st.visibility !== "hidden" && st.display !== "none") {
-            tiny.push(el.tagName + (el.id ? "#" + el.id : "") + "[" + Math.round(r.width) + "x" + Math.round(r.height) + "]:" + (el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 18));
+      document
+        .querySelectorAll("button, a, input, select, textarea, [role='button']")
+        .forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return;
+          if (el.tagName === "INPUT" && (el.type === "radio" || el.type === "checkbox")) return; // label is the target
+          if (r.width < 40 && r.height < 44) {
+            const st = getComputedStyle(el);
+            if (st.visibility !== "hidden" && st.display !== "none") {
+              tiny.push(
+                el.tagName +
+                  (el.id ? "#" + el.id : "") +
+                  "[" +
+                  Math.round(r.width) +
+                  "x" +
+                  Math.round(r.height) +
+                  "]:" +
+                  (el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 18),
+              );
+            }
           }
-        }
-      });
+        });
       return { scrolled, navTotal: navLinks.length, navVisible, burgerOK, tiny: tiny.slice(0, 4) };
     });
     const issues = [];

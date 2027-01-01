@@ -5,13 +5,13 @@
 
 ## وضعیت فعلی (تأیید‌شده)
 
-| ریپو | محلی | origin/main | وضعیت |
-|---|---|---|---|
-| amir-dev (portfolio) | main | sync | ✅ 58/58 تست سبز، آخرین PR: #74 |
-| nelurio-code | main | sync | ✅ تمیز |
-| finello | main | sync | ✅ تمیز |
-| NexDeutsch | main | sync | ✅ تمیز |
-| Waschhalle_App | main | sync | ✅ تمیز |
+| ریپو                 | محلی | origin/main | وضعیت                           |
+| -------------------- | ---- | ----------- | ------------------------------- |
+| amir-dev (portfolio) | main | sync        | ✅ 58/58 تست سبز، آخرین PR: #74 |
+| nelurio-code         | main | sync        | ✅ تمیز                         |
+| finello              | main | sync        | ✅ تمیز                         |
+| NexDeutsch           | main | sync        | ✅ تمیز                         |
+| Waschhalle_App       | main | sync        | ✅ تمیز                         |
 
 - هیچ کامیت محلیِ پوش‌نشده وجود ندارد.
 - هیچ فایل dirty بدون پوشش وجود ندارد (فقط ابزارها در tools/).
