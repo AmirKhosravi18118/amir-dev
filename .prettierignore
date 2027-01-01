@@ -3,6 +3,7 @@
 # htmlhint + npm run check:js own that file instead.
 index.html
 cv_print.html
+cv-v2.html
 products.html
 nelurio.html
 checkout.html
@@ -22,3 +23,7 @@ qa_*.mjs
 _tpl_*
 qa_*.mjs
 AGENTS.md
+
+# The rebuilt site is handcrafted like index.html and has its own checks in
+# .github/workflows/amir-site.yml.
+site/
